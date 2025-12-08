@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 
 export class PasswordHasherAdapter {
-    execute(password) {
-        return bcrypt.hash(password, 10);
+    async execute(password) {
+        return await bcrypt.hash(password, 10);
     }
 }
