@@ -26,7 +26,7 @@ export class CreateTransactionController {
         } catch (error) {
             if (error instanceof ZodError) {
                 const message =
-                    error.errors?.[0]?.message || 'Validation error';
+                    error.issues?.[0]?.message || 'Validation error';
                 return badRequest({ message });
             }
 
