@@ -1,4 +1,7 @@
-import { TransactionNotFoundError } from '../../errors/index.js';
+import {
+    ForbiddenError,
+    TransactionNotFoundError,
+} from '../../errors/index.js';
 import { transaction } from '../../tests/index.js';
 import { DeleteTransactionController } from './delete-transaction.js';
 import { faker } from '@faker-js/faker';
@@ -65,6 +68,25 @@ describe('Delete Transaction Controller', () => {
 
         // assert
         expect(response.statusCode).toBe(404);
+    });
+
+    it('should return 403 when transaction belongs to another user', async () => {
+        // arrange
+        const { sut, deleteTransactionUseCase } = makeSut();
+        import.meta.jest
+            .spyOn(deleteTransactionUseCase, 'execute')
+            .mockRejectedValueOnce(new ForbiddenError());
+
+        // act
+        const response = await sut.execute({
+            params: {
+                transactionId: faker.string.uuid(),
+                user_id: faker.string.uuid(),
+            },
+        });
+
+        // assert
+        expect(response.statusCode).toBe(403);
     });
 
     it('should return 500 when DeleteTransactionUseCase throws', async () => {

@@ -1,6 +1,10 @@
-import { TransactionNotFoundError } from '../../errors/index.js';
+import {
+    ForbiddenError,
+    TransactionNotFoundError,
+} from '../../errors/index.js';
 import {
     checkIfIdIsValid,
+    forbidden,
     invalidIdResponse,
     ok,
     serverError,
@@ -34,6 +38,10 @@ export class DeleteTransactionController {
         } catch (error) {
             if (error instanceof TransactionNotFoundError) {
                 return transactionNotFoundResponse();
+            }
+
+            if (error instanceof ForbiddenError) {
+                return forbidden();
             }
 
             console.error(error);
