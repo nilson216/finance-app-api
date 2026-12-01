@@ -51,7 +51,7 @@ describe('LoginUserUseCase', () => {
         const { sut, passwordComparatorAdapterStub } = makeSut();
         import.meta.jest
             .spyOn(passwordComparatorAdapterStub, 'execute')
-            .mockReturnValue(false);
+            .mockResolvedValueOnce(false);
         const promise = sut.execute('any_email', 'any_password');
         await expect(promise).rejects.toThrow(new InvalidPasswordError());
     });
