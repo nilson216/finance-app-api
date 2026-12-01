@@ -1,6 +1,10 @@
 import { faker } from '@faker-js/faker';
 import { UpdateTransactionUseCase } from './update-transaction.js';
 import { transaction } from '../../tests/index.js';
+import {
+    ForbiddenError,
+    TransactionNotFoundError,
+} from '../../errors/index.js';
 
 describe('UpdateTransactionUseCase', () => {
     class UpdateTransactionRepositoryStub {
@@ -27,6 +31,7 @@ describe('UpdateTransactionUseCase', () => {
         return {
             sut,
             updateTransactionRepository,
+            getTransactionById,
         };
     };
 
@@ -37,6 +42,7 @@ describe('UpdateTransactionUseCase', () => {
         // act
         const result = await sut.execute(transaction.id, {
             amount: Number(faker.finance.amount()),
+            user_id: transaction.user_id,
         });
 
         // assert
@@ -54,6 +60,7 @@ describe('UpdateTransactionUseCase', () => {
         // act
         await sut.execute(transaction.id, {
             amount: transaction.amount,
+            user_id: transaction.user_id,
         });
 
         // assert
@@ -61,7 +68,46 @@ describe('UpdateTransactionUseCase', () => {
             transaction.id,
             {
                 amount: transaction.amount,
+                user_id: transaction.user_id,
             },
+        );
+    });
+
+    it('should throw ForbiddenError if transaction belongs to another user', async () => {
+        // arrange
+        const { sut, updateTransactionRepository } = makeSut();
+        const updateTransactionRepositorySpy = import.meta.jest.spyOn(
+            updateTransactionRepository,
+            'execute',
+        );
+
+        // act
+        const promise = sut.execute(transaction.id, {
+            amount: transaction.amount,
+            user_id: faker.string.uuid(),
+        });
+
+        // assert
+        await expect(promise).rejects.toThrow(new ForbiddenError());
+        expect(updateTransactionRepositorySpy).not.toHaveBeenCalled();
+    });
+
+    it('should throw TransactionNotFoundError if transaction is not found', async () => {
+        // arrange
+        const { sut, getTransactionById } = makeSut();
+        import.meta.jest
+            .spyOn(getTransactionById, 'execute')
+            .mockResolvedValueOnce(null);
+
+        // act
+        const promise = sut.execute(transaction.id, {
+            amount: transaction.amount,
+            user_id: transaction.user_id,
+        });
+
+        // assert
+        await expect(promise).rejects.toThrow(
+            new TransactionNotFoundError(transaction.id),
         );
     });
 
@@ -75,6 +121,7 @@ describe('UpdateTransactionUseCase', () => {
         // act
         const promise = sut.execute(transaction.id, {
             amount: transaction.amount,
+            user_id: transaction.user_id,
         });
 
         // assert
